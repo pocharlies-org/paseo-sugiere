@@ -131,9 +131,9 @@ const TAIL_MAX = 32 * 1024 * 1024;
 from the session's own cached prefix to `$PASEO_HOME/.paseo/suggest/<claude-session-id>.json` as `{text, at}`, once per turn,
 overwriting the last one. It is valid until the session's next message: the file must be newer than the newest conversation
 message of the transcript, and that message must close a turn (`isCurrent`), however long ago that was. The file is checked first
-and consumed only when its text is served (one native suggestion per turn: the next force of the turn goes to the service). A file
-that is stale, malformed or empty is never deleted by a read — the next turn overwrites it. Null on anything else, and the caller
-then makes its own call as before. */
+and consumed only when its text is served (one native suggestion per turn: the next force of the turn gets nothing). A file
+that is stale, malformed or empty is never deleted by a read — the next turn overwrites it. Null on anything else: without a plan
+there is then no suggestion, there is no fallback call. */
 export async function nativeSuggestion(agentId: string, paseo: PaseoApi): Promise<string | null> {
   try {
     const { entries } = await paseo.agents.list({ page: { limit: 200 } });
