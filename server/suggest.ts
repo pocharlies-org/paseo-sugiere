@@ -1,7 +1,7 @@
-// The next-message suggestion: after a turn ends quietly for a minute, one small call proposes what the user should send next,
-// and the composer pill shows it. Port of OpenChamber's session-assist: same 60 s quiet window, same rule that a finished
-// conversation gets nothing. Nothing here touches the session: the suggestion comes from the cluster's `sugiere` service
-// (Dani 05-11), the same place the company uses, so there is one mechanism and not two.
+// The next-message suggestion: after a turn ends quietly for a minute, the daemon's native suggestion (or, with an anchored plan,
+// one small call) proposes what the user should send next, and the composer pill shows it. Port of OpenChamber's session-assist:
+// same 60 s quiet window, same rule that a finished conversation gets nothing. Nothing here touches the session: the plan's
+// suggestion comes from the cluster's `sugiere` service (Dani 05-11), the same place the company uses.
 import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
@@ -96,7 +96,7 @@ const fresh = (): Entry => ({ seq: 0, text: null, en_plan: null, criterio: null,
 const clear = (entry: Entry) => Object.assign(entry, { text: null, en_plan: null, criterio: null, pending: false, error: null, nada: false });
 
 /** A turn ended completed: after the quiet window, one generation, unless anything happens first. Only with `auto` —
-off by default (Dani 25-10): each automatic suggestion pays the whole transcript of its session; without auto the user's click forces it.
+off by default (Dani 25-10, when each automatic suggestion paid the whole transcript of its session); without auto the user's click forces it.
 With «Garantizar plan» on for this agent it generates right away at every turn end, auto or not; sending stays the user's tap.
 With «Seguir» on for this agent the completed event re-evaluates the follow-up instead: the same engine decides the
 next step and, passing every gate, the plugin sends it — the pill does not also generate for a turn that is about to be sent. */
@@ -252,7 +252,7 @@ async function generate(agentId: string, seq: number, context: PluginHandlerCont
     if (!text) console.log(`suggest: respuesta vacía (nada que sugerir) para ${agentId}`);
     const entry = settle(null);
     if (entry && entry.seq === seq && text) {
-      console.log(`suggest: generada para ${agentId} con ${answer.modelo}${plan ? ` (${answer.en_plan} · ${answer.criterio})` : ""}: ${JSON.stringify(text.slice(0, 60))}`);
+      console.log(`suggest: generada para ${agentId} con ${answer.modelo} (${answer.en_plan} · ${answer.criterio}): ${JSON.stringify(text.slice(0, 60))}`);
       entry.text = text;
       entry.en_plan = answer.en_plan;
       entry.criterio = answer.criterio;

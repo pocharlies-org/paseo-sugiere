@@ -12,8 +12,8 @@ prompt, ready to edit and send with Enter.
 
 ## How it works
 
-- When a turn ends completed and nothing happens for 60 s (the settings screen offers 30 s, 1, 2 or 5 min), one call with the
-  conversation goes to the model. Finished work, optional offers and decisions that are yours to make get no suggestion, so
+- When a turn ends completed and nothing happens for 60 s (the settings screen offers 30 s, 1, 2 or 5 min), the pill shows the
+  suggestion Claude Code already forked from the session's cache. Finished work, optional offers and decisions that are yours to make get no suggestion, so
   no pill appears. The answer is capped at 256 tokens (the model may spend part of it thinking before the line).
 - The pill is per agent. Nothing enters the prompt on its own — a finished generation waits on its pill until you press it. Tapping
   the pill **appends** the text to that agent's prompt, a line below what you already typed, and

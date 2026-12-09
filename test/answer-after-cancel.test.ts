@@ -3,15 +3,11 @@ import { before, describe, it, mock } from "node:test";
 
 // The seq guard of server/suggest.ts: an answer (the native suggestion) that lands after the session moved on must not show.
 // This file mocks the session module before importing suggest, so it lives apart from the rest of the tests (own process).
-const TRANSCRIPT = [
-  '{"type":"user","message":{"role":"user","content":"hola"}}',
-  '{"type":"assistant","message":{"role":"assistant","model":"claude-opus-5-5","content":"hola, dime"}}', // a session with no real model gets no call
-];
 mock.module(new URL("../server/session.ts", import.meta.url).href, {
   namedExports: {
     verdictRequest: async () => { throw new Error("unexpected automatic send in a manual suggestion test"); },
     SessionError: class extends Error {},
-    locateSession: async () => TRANSCRIPT,
+    locateSession: async () => { throw new Error("sin plan no se lee el transcript"); },
     nativeSuggestion: async () => "sigue con el merge", // sin plan, la nativa es la única fuente
     sugiereRequest: async () => { throw new Error("sin plan no se llama al servicio"); },
   },

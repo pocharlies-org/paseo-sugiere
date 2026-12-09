@@ -15,8 +15,7 @@ alineado a la izquierda; en escritorio mantiene la flecha a la derecha. Enter o 
 (como lo sugiera el modelo o editado por el usuario); Mayús+Enter inserta saltos de línea. Cualquier turno nuevo tira la sugerencia pendiente. Es el port del `session-assist` que funcionaba en el fork de OpenChamber.
 
 Es un plugin hermano del de [claude-account-switcher](https://github.com/pocharlies-org/claude-account-switcher):
-no consume su contrato `file.claude-cuentas.v1`: la llamada va a LiteLLM con la url y la clave de
-`~/.config/claude-local/env`, así que aquí no se lee ninguna cuenta. El aplanado del transcript es una copia declarada de
+no consume su contrato `file.claude-cuentas.v1`, así que aquí no se lee ninguna cuenta. El aplanado del transcript es una copia declarada de
 `shared/ask.ts` del repo hermano (ver `ARCHITECTURE.md`).
 
 ## Cómo funciona
