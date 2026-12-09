@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it, mock } from "node:test";
+import { anclar } from "./plan-anchor.ts";
 
 // A session with no real model yet (no assistant message, or only "<synthetic>" ones) gets no call and no fallback model (Dani 22-10):
 // the force settles with a visible error. Own file: it mocks the session module before importing suggest (own process).
@@ -10,7 +11,7 @@ mock.module(new URL("../server/session.ts", import.meta.url).href, {
     verdictRequest: async () => { throw new Error("unexpected automatic send in a manual suggestion test"); },
     SessionError: class extends Error {},
     locateSession: async () => transcript,
-    nativeSuggestion: async () => null, // sin fichero nativo : la llamada al servicio es el camino normal
+    nativeSuggestion: async () => null, // con plan la nativa se salta: el servicio (residente) contesta
     sugiereRequest: async () => {
       calls += 1;
       return { status: 200, sugerencia: "sigue con el merge", modelo: "qwen38-off" };
@@ -22,6 +23,7 @@ const flush = () => new Promise((resolve) => setImmediate(resolve));
 
 describe("a session with no real model", () => {
   it("makes no call and settles the force with a visible error", async () => {
+    anclar("n1");
     suggest.force("n1", {} as never);
     await flush();
     assert.equal(calls, 0);
@@ -31,6 +33,7 @@ describe("a session with no real model", () => {
 
   it("only synthetic assistants count as no model either", async () => {
     transcript = [...transcript, '{"type":"assistant","message":{"role":"assistant","model":"<synthetic>","content":"No response requested."}}'];
+    anclar("n2");
     suggest.force("n2", {} as never);
     await flush();
     assert.equal(calls, 0);
@@ -39,6 +42,7 @@ describe("a session with no real model", () => {
 
   it("calls once the session has a real model", async () => {
     transcript = [...transcript, '{"type":"assistant","message":{"role":"assistant","model":"claude-opus-5-5","content":"hola, dime"}}'];
+    anclar("n3");
     suggest.force("n3", {} as never);
     await flush();
     assert.equal(calls, 1);

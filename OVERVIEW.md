@@ -30,12 +30,10 @@ prompt, ready to edit and send with Enter.
 This plugin was built for one setup and is published as it runs there. Read this part first:
 
 - **Claude agents only.** It finds the agent's Claude Code transcript; an agent of another provider gets no suggestion.
-- **An Anthropic-compatible endpoint (LiteLLM) that serves the session's own model.** The plugin takes its url and key from
-  `~/.config/claude-local/env` (`ANTHROPIC_BASE_URL`, `ANTHROPIC_AUTH_TOKEN`) and calls `POST /v1/messages` with the model the
-  session is running (the `message.model` of the last assistant message in the transcript). There is no fixed or fallback model:
-  a session with no real model yet gets no call. Without the endpoint no pill ever appears (`paseo plugin logs paseo-sugiere`
-  says "the model door (LiteLLM) did not answer").
-- **Cost.** Each suggestion sends the conversation (up to ~100k tokens) to the session's model, without sharing the session's cache.
+- **The CLI's native suggestion.** The pill shows the suggestion Claude Code forks from the session's cached prefix (left by the
+  patched daemon in `~/.paseo/suggest/<sid>.json`). Without it there is no suggestion: there is no fallback call.
+- **The `sugiere` service, only with an anchored plan or «Seguir en automático».** It answers with the local resident model.
+- **Cost.** The native suggestion pays only the fork's decode; the service calls go to the local resident.
 - **Spanish by default.** The instruction asks for the suggestion in Spanish and the settings screen is in Spanish. The
   instruction lives in the `sugiere` service only; the plugin sends none.
 - Paseo `>=0.16.0`. The workspace-row badge needs 0.16.2; on an older client the pill works and the badge is skipped.

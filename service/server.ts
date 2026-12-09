@@ -56,7 +56,7 @@ async function suggest(body: Cuerpo) {
   if (plan !== null && (typeof plan !== "object" || Array.isArray(plan))) return [422, { error: "contexto.plan tiene que ser un objeto" }];
   try {
     // La instrucción vive aquí y en ningún otro sitio (decisión 5 de Dani): la de fábrica, o la anclada con plan.
-    const { texto: sugerencia, modelo, ...ancla } = await sugerir(lineas(transcript), undefined, contexto?.kind ?? "", plan);
+    const { texto: sugerencia, modelo, ...ancla } = await sugerir(lineas(transcript), undefined, plan);
     console.log(JSON.stringify({ modo: MODO, sid, turno, ...ancla, sugerencia: sugerencia.slice(0, 120) }));
     return [200, { sugerencia, modelo, ms: 0, ...ancla }];
   } catch (error) {

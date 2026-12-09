@@ -2,7 +2,8 @@
 
 > Listing overview, requirements and what the plugin reads, sends and writes (in English): [OVERVIEW.md](OVERVIEW.md).
 
-Plugin de Paseo: al acabar un turno y pasar la sesión un minuto en silencio, el mismo modelo de la sesión propone el
+Plugin de Paseo: al acabar un turno y pasar la sesión un minuto en silencio, muestra la sugerencia nativa del CLI (el mismo
+modelo de la sesión, sobre su caché) del
 mensaje que el usuario debería enviar a continuación, y lo muestra como píldora en el composer de ese
 agente. Nada entra en el prompt sin pulsar: la sugerencia espera en la píldora de su ventana, y el puente escribe solo en el composer de
 esa ventana — si no está delante (pestaña o ventana cambiada) no escribe en ninguna otra y la píldora la guarda hasta que la pulses
@@ -27,17 +28,17 @@ no consume su contrato `file.claude-cuentas.v1`: la llamada va a LiteLLM con la 
   la sesión**, sin límite de tiempo: el fichero tiene que ser posterior al último mensaje de la conversación del transcript (las
   líneas `user` y `assistant` del hilo principal, sin subagentes ni contexto inyectado) y ese mensaje tiene que cerrar un turno.
   Cualquier mensaje nuevo (el del usuario, el `[SEGUIMIENTO]`, una notificación de tarea) la deja obsoleta. Se comprueba primero y
-  se consume solo al servirla: una nativa por turno, así que un segundo force del mismo turno (tras descartar la primera) va al
-  servicio. Un fichero obsoleto, vacío o mal formado no se borra al leerlo: el turno siguiente lo sobrescribe. Si la sesión no
+  se consume solo al servirla: una nativa por turno, así que un segundo force del mismo turno (tras descartar la primera) dice
+  «nada que sugerir». Un fichero obsoleto, vacío o mal formado no se borra al leerlo: el turno siguiente lo sobrescribe. Si la sesión no
   tiene id de Claude no hay fichero que leer y no hay nativa; si el transcript no se puede leer (sin fichero, sin mensajes,
-  config ilegible), rige la regla antigua: solo vale con 15 min o menos. Sin una nativa válida, el servicio `sugiere` del clúster con `kind: "live"`: mismo modelo que la
-  sesión (el `message.model` del último mensaje del asistente; se ignora `<synthetic>`), sin compartir su caché. La compañía
-  llama al mismo servicio sin `kind` y le contesta el residente local (Dani 06-11). Si la sesión aún no tiene un modelo real no
-  se llama a nada: el force de la píldora muestra «la sesión aún no tiene modelo». Los tool calls del transcript dejan una línea,
-  nunca su contenido.
-- El prompt es apéndice-estable (el transcript solo crece; la instrucción fija va en `system`) y la respuesta no tiene tope práctico
-  (`max_tokens` 32 000). **Coste**: cada sugerencia envía la conversación (hasta ~100k tokens) al modelo de la sesión, sin compartir la caché
-  de la propia sesión. Con la sesión en reposo no se llama a nada.
+  config ilegible), rige la regla antigua: solo vale con 15 min o menos. **Sin una nativa válida no hay sugerencia**: la reserva
+  que mandaba la conversación entera al modelo de la sesión, sin su caché, se retiró (Dani 09-12).
+- Solo con un plan anclado («Garantizar plan») y en «Seguir en automático» se llama al servicio `sugiere` del clúster, y le
+  contesta el residente local (`qwen38-flash-next`), como a la compañía: la nativa no vio el plan. Si la sesión aún no tiene un
+  modelo real no se llama a nada: el force muestra «la sesión aún no tiene modelo». Los tool calls del transcript dejan una
+  línea, nunca su contenido.
+- **Coste**: la nativa solo paga el decode del fork del CLI; el servicio (con plan o en «Seguir») va al residente local. Con la
+  sesión en reposo no se llama a nada.
 - Trabajo terminado, ofertas opcionales o decisiones del usuario → sugerencia vacía → la píldora no
   aparece. El envío de una sugerencia es siempre un toque del usuario.
 - Configurable: pantalla propia «Sugerencia del siguiente mensaje» en los ajustes de Paseo — interruptor
@@ -58,7 +59,7 @@ no consume su contrato `file.claude-cuentas.v1`: la llamada va a LiteLLM con la 
 ## Qué lee y envía
 
 Lee el transcript del agente (`~/.claude*/projects/**/*.jsonl` vía `~/.paseo/config.json`). No lee
-cuentas ni tokens. A la red manda la llamada a LiteLLM (con el modelo de la sesión). Eso no llega a la app.
+cuentas ni tokens. A la red solo manda, con plan o en «Seguir en automático», la llamada al servicio `sugiere` (residente local). Eso no llega a la app.
 
 ## Instalación
 

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { before, describe, it, mock } from "node:test";
 
-// The seq guard of server/suggest.ts: an answer from the router that lands after the session moved on must not show.
+// The seq guard of server/suggest.ts: an answer (the native suggestion) that lands after the session moved on must not show.
 // This file mocks the session module before importing suggest, so it lives apart from the rest of the tests (own process).
 const TRANSCRIPT = [
   '{"type":"user","message":{"role":"user","content":"hola"}}',
@@ -12,8 +12,8 @@ mock.module(new URL("../server/session.ts", import.meta.url).href, {
     verdictRequest: async () => { throw new Error("unexpected automatic send in a manual suggestion test"); },
     SessionError: class extends Error {},
     locateSession: async () => TRANSCRIPT,
-    nativeSuggestion: async () => null, // sin fichero nativo : la llamada al servicio es el camino normal
-    sugiereRequest: async () => ({ status: 200, sugerencia: "sigue con el merge", modelo: "qwen38-off" }),
+    nativeSuggestion: async () => "sigue con el merge", // sin plan, la nativa es la única fuente
+    sugiereRequest: async () => { throw new Error("sin plan no se llama al servicio"); },
   },
 });
 const suggest = await import("../server/suggest.ts");

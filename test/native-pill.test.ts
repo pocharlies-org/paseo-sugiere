@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { after, beforeEach, describe, it } from "node:test";
 
 // The pill with the real session module and real files: the native suggestion is shown hours after the turn, and serving it consumes
-// the file, so a second force of the same turn (after a dismissal, say) goes to the service, as before the native file lived on.
+// the file, so a second force of the same turn (after a dismissal, say) gets nothing: without a plan there is no service fallback.
 // A native file that is not served (the session moved on) is left where it is. The service and Paseo are fakes; HOME is a scratch
 // dir, set before the modules read their paths.
 const ROOT = mkdtempSync(join(tmpdir(), "native-pill-"));
@@ -66,7 +66,7 @@ describe("the pill and the native suggestion", () => {
     assert.equal(existsSync(SUGGEST), false);
   });
 
-  it("a second force of the same turn goes to the service: one native suggestion per turn, a dismissal gets an alternative", async () => {
+  it("a second force of the same turn gets nothing and calls nothing: one native suggestion per turn, no fallback", async () => {
     native("ejecuta los tests", T0 + 37_000);
     servicio = ["revisa el diff"];
     await forzar();
@@ -74,18 +74,20 @@ describe("the pill and the native suggestion", () => {
     suggest.cancel("a1"); // the pill dismisses it
     assert.equal(suggest.get("a1"), null);
     await forzar();
-    assert.equal(suggest.get("a1"), "revisa el diff");
-    assert.equal(llamadas, 1);
+    assert.equal(suggest.get("a1"), null);
+    assert.equal(suggest.state("a1").nada, true);
+    assert.equal(llamadas, 0);
   });
 
-  it("«no es esto» on the native text, then a re-force: the service answers, not the same native text", async () => {
+  it("«no es esto» on the native text, then a re-force: neither the same native text nor a service call", async () => {
     native("ejecuta los tests", T0 + 37_000);
     servicio = ["revisa el diff"];
     await forzar();
     suggest.feedback("a1", "no-es-esto");
     assert.equal(suggest.get("a1"), null);
     await forzar();
-    assert.equal(suggest.get("a1"), "revisa el diff");
+    assert.equal(suggest.get("a1"), null);
+    assert.equal(llamadas, 0);
   });
 
   it("a native file the user already answered is not shown and not deleted: the next message made it stale", async () => {
@@ -93,8 +95,8 @@ describe("the pill and the native suggestion", () => {
     write(TRANSCRIPT, [...turn(T0), ...turn(T0 + 3_600_000)].join("\n") + "\n");
     servicio = ["revisa el diff"];
     await forzar();
-    assert.equal(suggest.get("a1"), "revisa el diff");
-    assert.equal(llamadas, 1);
+    assert.equal(suggest.get("a1"), null);
+    assert.equal(llamadas, 0);
     assert.ok(existsSync(SUGGEST)); // left for the next turn to overwrite
   });
 

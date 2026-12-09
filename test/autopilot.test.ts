@@ -274,14 +274,14 @@ describe("el autopilot, fila a fila", () => {
     assert.equal(d.accion, "humano");
   });
 
-  it("8 · el paso del modelo que la puerta aprueba → enviar, con el prefijo y el modelo de la sesión", async () => {
+  it("8 · el paso del modelo que la puerta aprueba → enviar, con el prefijo y el residente", async () => {
     const f = litellm("abre el PR contra main y espera el CI");
     const d = await decidir([...yaArrancado, a("He escrito los tests.")], ctx);
-    assert.deepEqual([d.accion, d.fase, d.mensaje, d.modelo], ["enviar", "seguir", "[AUTOPILOT] abre el PR contra main y espera el CI", "claude-opus-5-5"]);
-    assert.equal(JSON.parse(String((f.mock.calls[0]!.arguments[1] as { body: string }).body)).model, "claude-opus-5-5");
+    assert.deepEqual([d.accion, d.fase, d.mensaje, d.modelo], ["enviar", "seguir", "[AUTOPILOT] abre el PR contra main y espera el CI", "qwen38-flash-next"]);
+    assert.equal(JSON.parse(String((f.mock.calls[0]!.arguments[1] as { body: string }).body)).model, "qwen38-flash-next");
   });
 
-  it("8 · la sugerencia nativa ahorra la llamada al modelo de la sesión (solo juzga la puerta)", async () => {
+  it("8 · la sugerencia nativa ahorra la llamada al residente (solo juzga la puerta)", async () => {
     const f = litellm(new Error("no debería pedirse la sugerencia"));
     const d = await decidir([...yaArrancado, a("He escrito los tests.")], ctx, "corre npm test");
     assert.equal(d.mensaje, "[AUTOPILOT] corre npm test");

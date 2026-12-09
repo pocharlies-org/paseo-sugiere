@@ -26,8 +26,9 @@ contracts:
     note: >-
       Registro retroactivo (07-11-2026). Entrada {sid, turno, transcript, contexto?{kind, key, rol, plan}}; salida 200
       {sugerencia, modelo, ms} (+ en_plan, criterio con plan); 422 cuerpo inválido; 503 el modelo no contesta. Consumidores:
-      x86-host-runtime libexec/sugiere_puerta.py (compañía, sin kind) y el server del plugin de este repo (kind live).
-      Spec: docs/servicio-sugiere.md §2.
+      x86-host-runtime libexec/sugiere_puerta.py (compañía, sin kind) y el server del plugin de este repo (solo con plan o
+      en «Seguir en automático»). Spec: docs/servicio-sugiere.md §2. Semántica (09-12-2026): el modelo es siempre el
+      residente; `contexto.kind` se sigue aceptando (forma intacta) pero ya no elige el modelo de la sesión.
   - id: http.sugiere.verdict.v1
     kind: http-route
     value: "POST /v1/verdict"

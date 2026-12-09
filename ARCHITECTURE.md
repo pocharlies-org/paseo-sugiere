@@ -7,15 +7,14 @@ Qué es este repo y por qué está separado, según la evaluación del architect
 Plugin de Paseo que sugiere el siguiente mensaje del usuario. No es parte de
 claude-account-switcher: ese repo publica la extensión VS Code y el conmutador de
 cuentas; este repo es un plugin de Paseo con otro ciclo de vida y otro público. La
-única relación entre ambos es el aplanado del transcript (copia declarada). La llamada va a LiteLLM
-(url y clave de `~/.config/claude-local/env`) con **el modelo de la sesión** (`message.model` del último mensaje real del asistente;
-sin modelo real no hay llamada ni modelo de respaldo, Dani 22-10), y **no se consume el contrato
-`file.claude-cuentas.v1`**: no se lee `~/.config/claude-cuentas`. Coste: cada sugerencia envía la conversación (hasta ~100k tokens)
-al modelo de la sesión, sin compartir la caché de la sesión.
+única relación entre ambos es el aplanado del transcript (copia declarada). La píldora sirve la sugerencia nativa del CLI (fork
+sobre la caché de la sesión); sin nativa no hay sugerencia. Solo con plan anclado o en «Seguir en automático» llama al
+servicio `sugiere`, que contesta con el residente local; sin modelo real en la sesión no hay llamada. **No se consume el contrato
+`file.claude-cuentas.v1`**: no se lee `~/.config/claude-cuentas`.
 
 ## Ficheros
 
-- `shared/suggest.ts` — la instrucción fija, el cuerpo apéndice-estable (con el modelo de la sesión, o `null` si no lo hay) y el parseo.
+- `shared/suggest.ts` — la instrucción fija, el cuerpo apéndice-estable (con el modelo que pida el llamante, o `null` si la sesión aún no tiene modelo real) y el parseo.
 - `shared/transcript.ts` — aplanado del transcript. **Copia declarada** del
   aplanado de `paseo-plugin/shared/ask.ts` del repo hermano (hallazgo 6): se copió
   en vez de extraer un paquete común porque son dos repos con ciclos de release
