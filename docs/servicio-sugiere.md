@@ -75,8 +75,12 @@ Con `contexto.plan` (y al menos un criterio) la salida añade qué persigue la s
 
 - `sugerencia` vacía es una respuesta **válida**: el turno ha terminado o no hay nada que proponer (sin sugerencia que
   mostrar; si la pidió un clic, la píldora dice «nada que sugerir»; el supervisor no la usa). No es un error.
-- El modelo depende de quién llama (Dani 06-11): con `contexto.kind: "live"` (Paseo en vivo) es **el de la sesión** (Dani 22-10), que `shared/suggest.ts` saca del transcript y LiteLLM enruta; sin `kind` o con `"company"`, el residente local (`SUGIERE_MODELO_RESERVA`, por defecto `qwen38-flash-next`). El `reasoning_effort` sigue al modelo que se llama. `max_tokens` 32 000 (el máximo que aceptan los tres backends) y `reasoning_effort: none`, que LiteLLM traduce a `enable_thinking: false`. Sin modelo real en la sesión no hay llamada y `sugerencia` sale vacía.
-- La clave del servicio sirve todos los modelos (Dani 06-11); si aun así un alias no está, un `403` por modelo no disponible, o un `429` porque las cuentas de ese modelo están agotadas o sin asignar a la clave (07-11), reintenta **una vez** con `SUGIERE_MODELO_RESERVA` (por defecto `qwen38-flash-next`) y `modelo` informa del que contestó; cualquier otro error sube tal cual (05-11).
+- El modelo es **siempre el residente local** (`SUGIERE_MODELO_RESERVA`, por defecto `qwen38-flash-next`), llame quien llame
+  (Dani 09-12): `contexto.kind` se sigue aceptando pero ya no elige modelo. La reserva al modelo de la sesión (con
+  `kind: "live"`, la conversación entera sin la caché de la sesión) se retiró; en Paseo la píldora sirve la nativa del CLI y
+  solo llama aquí con plan o en «Seguir en automático». `max_tokens` 32 000 y `reasoning_effort: none`, que LiteLLM traduce a
+  `enable_thinking: false`. Sin modelo real en la sesión no hay llamada y `sugerencia` sale vacía. Un error del residente sube
+  tal cual: no hay reintento con otro modelo.
 - Sin caché: cada transcript es distinto.
 - Códigos: `422` cuerpo inválido · `503` el residente no contesta → el llamante se queda como está
   (píldora que no sale; `RETOMA` en la compañía).

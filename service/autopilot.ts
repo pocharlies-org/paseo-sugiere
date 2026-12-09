@@ -137,7 +137,7 @@ export async function decidir(lines: string[], ctx: Contexto, nativa = ""): Prom
   const proponer = async (): Promise<[string, string]> => {
     if (nativa.trim() && !plan) return [nativa.trim(), "nativa"];
     try {
-      const s = await sugerir(lines, SUGGEST_WAIT_MS, ctx.kind ?? "", plan);
+      const s = await sugerir(lines, SUGGEST_WAIT_MS, plan);
       return [s.texto.trim(), s.modelo];
     } catch (e) {
       throw new SinServicio(`el modelo no contestó: ${String((e as Error).message).slice(0, 160)}`);

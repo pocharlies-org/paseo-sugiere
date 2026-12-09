@@ -117,17 +117,17 @@ describe("el servicio con plan", () => {
 
   it("con plan devuelve en_plan y criterio", async () => {
     responde('{"en_plan":"trabajo-nuevo","criterio":"nuevo: render 3D","sugerencia":"Abre una historia hija para el render 3D"}');
-    assert.deepEqual(await sugerir(jsonl(c), 5_000, "live", c.plan),
+    assert.deepEqual(await sugerir(jsonl(c), 5_000, c.plan),
       { texto: "Abre una historia hija para el render 3D", en_plan: "trabajo-nuevo", criterio: "nuevo: render 3D", modelo: "qwen38-flash-next" });
   });
 
   it("un plan sin criterios no ancla: «todo verificado» sería vacuamente cierto", async () => {
     responde("Abre la PR");
-    assert.deepEqual(await sugerir(jsonl(c), 5_000, "live", { ...c.plan, criterios: [] }), { texto: "Abre la PR", modelo: "qwen38-flash-next" });
+    assert.deepEqual(await sugerir(jsonl(c), 5_000, { ...c.plan, criterios: [] }), { texto: "Abre la PR", modelo: "qwen38-flash-next" });
   });
 
   it("sin plan la respuesta no cambia de forma", async () => {
     responde("Abre la PR");
-    assert.deepEqual(await sugerir(jsonl(c), 5_000, "live"), { texto: "Abre la PR", modelo: "qwen38-flash-next" });
+    assert.deepEqual(await sugerir(jsonl(c), 5_000), { texto: "Abre la PR", modelo: "qwen38-flash-next" });
   });
 });

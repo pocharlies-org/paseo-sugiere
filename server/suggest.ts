@@ -219,9 +219,10 @@ async function generate(agentId: string, seq: number, context: PluginHandlerCont
     return entry;
   };
   try {
-    // The daemon's native suggestion  first: it is the CLI's own fork, which hits the session's cached prefix and
-    // costs only the decode. Without the patched daemon there is no file and the call below is the normal path. With a guarded
-    // plan it is skipped: the native one never saw the plan. Sync read, so the seq guard stays built on the awaits below.
+    // The daemon's native suggestion: it is the CLI's own fork, which hits the session's cached prefix and costs only the
+    // decode. Without a plan it is the only source — no native, no suggestion (Dani 09-12: the service fallback sent the whole
+    // conversation to the session's model without its cache). With a guarded plan it is skipped: the native one never saw
+    // the plan, and the service answers with the local resident.
     const plan = guardedPlan(agentId);
     const native = plan ? null : await nativeSuggestion(agentId, context.paseo);
     if (native) {
@@ -232,10 +233,15 @@ async function generate(agentId: string, seq: number, context: PluginHandlerCont
       }
       return;
     }
+    if (!plan) {
+      const entry = settle(null);
+      if (entry && entry.seq === seq) entry.nada = forced; // no native this turn: «nada que sugerir», not a failure
+      return;
+    }
     const lines = await locateSession(agentId, context.paseo);
     // Sin modelo real (sin turno del asistente, o solo `<synthetic>`) no hay nada que pedir: ni llamada ni reserva (Dani 22-10).
     if (!transcriptMessages(lines).model) throw new Error("la sesión aún no tiene modelo");
-    // La sugerencia la genera el servicio `sugiere` del clúster, el mismo sitio que usa la compañía (Dani, 05-11).
+    // Con plan, la sugerencia la genera el servicio `sugiere` del clúster con el residente, como para la compañía.
     const answer = await sugiereRequest(agentId, seq, lines, plan);
     if (answer.status !== 200) {
       console.warn(`suggest: el servicio sugiere respondió ${answer.status} para ${agentId}`);

@@ -1,11 +1,11 @@
-// La única llamada al modelo, por LiteLLM: /v1/chat/completions con el MISMO modelo que corre la sesión si llama Paseo en vivo
-// (Dani 22-10 y 06-11) y con el residente local si llama la compañía (Dani 06-11); el
+// La única llamada al modelo, por LiteLLM: /v1/chat/completions, siempre con el residente local (Dani 09-12: fuera la
+// reserva que mandaba la conversación entera al modelo de la sesión sin su caché; lo barato es la nativa del CLI); el
 // cuerpo que ya arma `shared/suggest.ts` y `reasoning_effort: none`, que LiteLLM traduce a `enable_thinking: false` en cualquier alias.
 import { type Plan, SUGGEST_WAIT_MS, planAnswer, suggestBody, suggestionAnswer, lastAssistantText } from "../shared/suggest.ts";
 
 export const LITELLM = process.env.RESIDENTE_URL || "http://litellm.litellm.svc:4000";
 const KEY = process.env.RESIDENTE_KEY || "";
-/** El residente local: el modelo de la compañía y la reserva cuando la clave no sirve el alias de una sesión (Dani 06-11). */
+/** El residente local: el único modelo de la sugerencia del servicio. */
 export const RESERVA = process.env.SUGIERE_MODELO_RESERVA || "qwen38-flash-next";
 
 /** El cuerpo de la sugerencia en la forma del chat: el `system` del cuerpo Anthropic (dos bloques) pasa a un mensaje de sistema
@@ -39,29 +39,16 @@ const comoAnthropic = (r: any) => ({ content: [{ type: "text", text: r?.choices?
 
 type Sugerencia = { texto: string; modelo: string; en_plan?: string | null; criterio?: string };
 
-/** La sugerencia del siguiente mensaje: "" cuando no hay nada que proponer. `kind: "live"` (Paseo en vivo) usa el modelo de la
- * sesión; cualquier otro llamante —la compañía, o quien no lo diga— el residente local (Dani 06-11). Con `plan`, además, qué
- * persigue (`en_plan`) y el criterio. */
-export async function sugerir(lines: string[], timeoutMs = SUGGEST_WAIT_MS, kind = "", plan: Plan | null = null): Promise<Sugerencia> {
+/** La sugerencia del siguiente mensaje: "" cuando no hay nada que proponer. Siempre el residente, llame quien llame.
+ * Con `plan`, además, qué persigue (`en_plan`) y el criterio. */
+export async function sugerir(lines: string[], timeoutMs = SUGGEST_WAIT_MS, plan: Plan | null = null): Promise<Sugerencia> {
   // Un plan sin criterios no ancla (decisión 2 de Dani): «todo verificado → entregar» saldría vacuamente cierto (medido en el eval).
   if (!plan?.criterios?.length) plan = null;
-  const cuerpo = cuerpoSugerencia(lines, kind === "live" ? "" : RESERVA, plan);
+  const cuerpo = cuerpoSugerencia(lines, RESERVA, plan);
   if (!cuerpo) return plan ? { texto: "", modelo: "", en_plan: null, criterio: "" } : { texto: "", modelo: "" };
-  const modelo = JSON.parse(cuerpo).model;
-  const pedir = async (c: string) => {
-    const r = comoAnthropic(await llamar(c, timeoutMs));
-    return plan ? planAnswer(r, lastAssistantText(lines)) : { texto: suggestionAnswer(r, lastAssistantText(lines)) };
-  };
-  try {
-    return { ...(await pedir(cuerpo)), modelo };
-  } catch (e) {
-    // Un alias que la clave no sirve da 403 y la píldora salía vacía (Dani 05-11); un 429 (las cuentas de la sesión agotadas o
-    // sin asignar, medido 07-11) también: una sola reserva, solo para esos dos. El cuerpo se rehace para el residente, con su
-    // `reasoning_effort` y no el del modelo de la sesión.
-    const status = (e as { status?: number }).status;
-    if ((status !== 403 && status !== 429) || modelo === RESERVA) throw e;
-    return { ...(await pedir(cuerpoSugerencia(lines, RESERVA, plan)!)), modelo: RESERVA };
-  }
+  const r = comoAnthropic(await llamar(cuerpo, timeoutMs));
+  const respuesta = plan ? planAnswer(r, lastAssistantText(lines)) : { texto: suggestionAnswer(r, lastAssistantText(lines)) };
+  return { ...respuesta, modelo: RESERVA };
 }
 
 /** Una respuesta de texto para la rúbrica del dictamen (eso sí, con un modelo fijo: no depende de ninguna sesión). */

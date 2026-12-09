@@ -72,7 +72,7 @@ export async function sugiereRequest(
   plan: object | null,
   objetivo = "",
 ): Promise<{ status: number; sugerencia: string; modelo: string; en_plan: string | null; criterio: string | null }> {
-  const contexto = { kind: "live", ...(plan ? { plan } : {}) };
+  const contexto = plan ? { plan } : {};
   const sintetica = objetivo.trim()
     ? JSON.stringify({ type: "user", message: { role: "user", content: [{ type: "text", text: objetivo.trim() }] } })
     : null;
