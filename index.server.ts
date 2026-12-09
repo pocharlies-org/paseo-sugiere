@@ -9,7 +9,7 @@ import { objetivoDeAgente } from "./server/objetivo.ts";
 import * as suggest from "./server/suggest.ts";
 import { observa, vigilia } from "./server/vigilia.ts";
 
-// The quiet window opens when a turn ends completed and closes with anything new; the answer comes from a separate call with the session's model, never from the session itself.
+// The quiet window opens when a turn ends completed and closes with anything new; the suggestion is the daemon's native one or, with a plan, the `sugiere` service's answer, never written by the session itself.
 export default function contribute(server: PluginServerContext) {
   const settings = server.registerSettings(suggestSettings);
   const apply = (state: { status: string; values?: SuggestValues }) => {

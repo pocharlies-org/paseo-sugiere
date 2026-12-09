@@ -1,4 +1,4 @@
-// Finding the agent's transcript and the one call to the model door. The suggestion goes with the session's own model. The house retired the loopback claude-router (18791, unit stopped and deleted 20-10): the door is now LiteLLM, whose url and key live in
+// Finding the agent's transcript and the one call to the model door. The suggestion goes to the local resident, through the `sugiere` service. The house retired the loopback claude-router (18791, unit stopped and deleted 20-10): the door is now LiteLLM, whose url and key live in
 // ~/.config/claude-local/env (`export NOMBRE=valor`, one per line) — the same file company_env.py reads. The key goes in the header, never in argv.
 import { open, readdir, readFile, rm, stat } from "node:fs/promises";
 import { homedir } from "node:os";
@@ -59,7 +59,7 @@ async function findTranscript(sessionId: string): Promise<string | null> {
   return null;
 }
 
-/** El servicio `sugiere` del clúster: la única puerta de la sugerencia, la misma que usa la compañía (Dani, 05-11). En el
+/** El servicio `sugiere` del clúster: la única puerta del plugin al modelo, la misma que usa la compañía (Dani, 05-11). En el
  * pod de Paseo se resuelve por el DNS del clúster; fuera, `SUGIERE_URL` apunta a su IP. Su plazo es mayor que el del
  * servicio (`SUGGEST_WAIT_MS` esperando al residente), o toda sugerencia lenta se perdería aquí.
  * Con `objetivo` («Seguir en automático») el objetivo conversacional viaja como turno sintético de

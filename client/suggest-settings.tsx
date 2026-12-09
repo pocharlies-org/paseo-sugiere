@@ -31,7 +31,7 @@ export function SuggestSettings({ theme }: PluginSurfaceProps) {
           />
           <SettingsSwitch
             label="Sugerir automáticamente"
-            hint="Cada sugerencia automática reenvía toda la conversación al modelo (cuesta tokens). Apagado: la ✦ sugiere solo cuando la pulsas."
+            hint="La sugerencia automática es la que el CLI ya preparó con la caché de la sesión: no cuesta otra llamada al modelo. Apagado: la ✦ sugiere solo cuando la pulsas."
             value={values.auto}
             disabled={busy || !values.enabled}
             onValueChange={(auto) => change({ auto })}
