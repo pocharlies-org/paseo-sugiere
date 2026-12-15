@@ -277,8 +277,8 @@ describe("el autopilot, fila a fila", () => {
   it("8 · el paso del modelo que la puerta aprueba → enviar, con el prefijo y el residente", async () => {
     const f = litellm("abre el PR contra main y espera el CI");
     const d = await decidir([...yaArrancado, a("He escrito los tests.")], ctx);
-    assert.deepEqual([d.accion, d.fase, d.mensaje, d.modelo], ["enviar", "seguir", "[AUTOPILOT] abre el PR contra main y espera el CI", "qwen38-flash-next"]);
-    assert.equal(JSON.parse(String((f.mock.calls[0]!.arguments[1] as { body: string }).body)).model, "qwen38-flash-next");
+    assert.deepEqual([d.accion, d.fase, d.mensaje, d.modelo], ["enviar", "seguir", "[AUTOPILOT] abre el PR contra main y espera el CI", "local-flash"]);
+    assert.equal(JSON.parse(String((f.mock.calls[0]!.arguments[1] as { body: string }).body)).model, "local-flash");
   });
 
   it("8 · la sugerencia nativa ahorra la llamada al residente (solo juzga la puerta)", async () => {

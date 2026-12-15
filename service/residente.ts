@@ -6,7 +6,7 @@ import { type Plan, SUGGEST_WAIT_MS, planAnswer, suggestBody, suggestionAnswer, 
 export const LITELLM = process.env.RESIDENTE_URL || "http://litellm.litellm.svc:4000";
 const KEY = process.env.RESIDENTE_KEY || "";
 /** El residente local: el único modelo de la sugerencia del servicio. */
-export const RESERVA = process.env.SUGIERE_MODELO_RESERVA || "qwen38-flash-next";
+export const RESERVA = process.env.SUGIERE_MODELO_RESERVA || "local-flash";
 
 /** El cuerpo de la sugerencia en la forma del chat: el `system` del cuerpo Anthropic (dos bloques) pasa a un mensaje de sistema
  * que CONSERVA los bloques: las cuentas de suscripción de Claude responden 429 «Error» si la línea de Claude Code no es un bloque

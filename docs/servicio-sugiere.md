@@ -75,7 +75,7 @@ Con `contexto.plan` (y al menos un criterio) la salida añade qué persigue la s
 
 - `sugerencia` vacía es una respuesta **válida**: el turno ha terminado o no hay nada que proponer (sin sugerencia que
   mostrar; si la pidió un clic, la píldora dice «nada que sugerir»; el supervisor no la usa). No es un error.
-- El modelo es **siempre el residente local** (`SUGIERE_MODELO_RESERVA`, por defecto `qwen38-flash-next`), llame quien llame
+- El modelo es **siempre el residente local** (`SUGIERE_MODELO_RESERVA`, por defecto `local-flash`), llame quien llame
   (Dani 09-12): `contexto.kind` se sigue aceptando pero ya no elige modelo. La reserva al modelo de la sesión (con
   `kind: "live"`, la conversación entera sin la caché de la sesión) se retiró; en Paseo la píldora sirve la nativa del CLI y
   solo llama aquí con plan o en «Seguir en automático». `max_tokens` 32 000 y `reasoning_effort: none`, que LiteLLM traduce a
@@ -167,7 +167,7 @@ Notas de aplicación:
 
 ## 5. La rúbrica del residente
 
-El único juez es el residente (`qwen38-flash-next` por LiteLLM), con la rúbrica en JSON. Jev (`kev:4b` en
+El único juez es el residente (`local-flash` por LiteLLM), con la rúbrica en JSON. Jev (`kev:4b` en
 Ollaya) salió el 04-11 por decisión de Dani: en 16 casos reales medidos no decidió ninguno (15 «seguir» con
 p 0,57-0,58 y una llamada caída) y solo añadía 24-38 s por veredicto delante del residente.
 

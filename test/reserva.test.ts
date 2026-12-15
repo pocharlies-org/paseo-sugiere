@@ -29,7 +29,7 @@ describe("sin reserva al modelo de la sesión", () => {
   it("un fallo del residente no se reintenta con ningún otro modelo", async () => {
     const cuerpos = stub(() => new Response("sin modelo", { status: 403 }));
     await assert.rejects(() => sugerir(TRANSCRIPT, 5_000), /403/);
-    assert.deepEqual(cuerpos.map((c) => c.model), ["qwen38-flash-next"]);
+    assert.deepEqual(cuerpos.map((c) => c.model), ["local-flash"]);
   });
 });
 
@@ -48,7 +48,7 @@ describe("el modelo", () => {
   it("es el residente aunque la sesión corra en otro modelo", async () => {
     const cuerpos = stub(() => ok("revisa el CI"));
     const r = await sugerir(TRANSCRIPT, 5_000);
-    assert.deepEqual(cuerpos.map((c) => c.model), ["qwen38-flash-next"]);
-    assert.equal(r.modelo, "qwen38-flash-next");
+    assert.deepEqual(cuerpos.map((c) => c.model), ["local-flash"]);
+    assert.equal(r.modelo, "local-flash");
   });
 });

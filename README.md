@@ -33,7 +33,7 @@ no consume su contrato `file.claude-cuentas.v1`, así que aquí no se lee ningun
   config ilegible), rige la regla antigua: solo vale con 15 min o menos. **Sin una nativa válida no hay sugerencia**: la reserva
   que mandaba la conversación entera al modelo de la sesión, sin su caché, se retiró (Dani 09-12).
 - Solo con un plan anclado («Garantizar plan») y en «Seguir en automático» se llama al servicio `sugiere` del clúster, y le
-  contesta el residente local (`qwen38-flash-next`), como a la compañía: la nativa no vio el plan. Si la sesión aún no tiene un
+  contesta el residente local (`local-flash`), como a la compañía: la nativa no vio el plan. Si la sesión aún no tiene un
   modelo real no se llama a nada: el force muestra «la sesión aún no tiene modelo». Los tool calls del transcript dejan una
   línea, nunca su contenido.
 - **Coste**: la nativa solo paga el decode del fork del CLI; el servicio (con plan o en «Seguir») va al residente local. Con la
